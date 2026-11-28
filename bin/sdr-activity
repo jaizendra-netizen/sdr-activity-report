@@ -1,0 +1,24 @@
+#!/usr/bin/env php
+<?php
+declare(strict_types=1);
+require __DIR__ . '/../src/SdrActivity.php';
+
+use OneGTMLab\SdrActivity\SdrActivity;
+
+$args = array_slice($argv, 1);
+if ($args === [] || in_array($args[0], ['-h', '--help'], true)) {
+    fwrite(STDERR, "usage: sdr-activity activities.csv   (columns: rep, date YYYY-MM-DD, type call|email|linkedin|meeting)\nMore: https://www.onegtmlab.dev/glossary/sales-development-representative\n");
+    exit(2);
+}
+$csv = @file_get_contents($args[0]);
+if ($csv === false) {
+    fwrite(STDERR, "error: cannot read {$args[0]}\n");
+    exit(1);
+}
+try {
+    $by = SdrActivity::fromCsv($csv);
+    echo SdrActivity::report($by), SdrActivity::mix($by);
+} catch (InvalidArgumentException $e) {
+    fwrite(STDERR, 'error: ' . $e->getMessage() . "\n");
+    exit(1);
+}
